@@ -1,0 +1,15 @@
+# Changelog
+
+All notable changes to `mcpweigh` are documented in this file.
+
+## [0.1.0] - 2026-11-28
+
+### Added
+- Multi-client auto-discovery for Claude Code (`~/.claude.json`, `.mcp.json`), Claude Desktop, Cursor (`~/.cursor/mcp.json`, `.cursor/mcp.json`), Codex (`~/.codex/config.toml`), and VS Code (`.vscode/mcp.json`).
+- Live local stdio `tools/list` probing via `@modelcontextprotocol/sdk` with concurrency control, timeouts, and clean child-process teardown.
+- Local BPE token attribution (`gpt-tokenizer`) breaking down tool name, description, schema, and framing overhead.
+- Uncached and prompt-cached (90% read discount) 1,000-turn cost estimation across Claude 4.5, GPT-5, GPT-4.1, and Gemini models.
+- Cross-server duplicate tool name detection, semantic capability overlap analysis, verbose description flags, and deep JSON Schema bloat detection.
+- `--fix` slim config generator (`mcpweigh.slim.json`) with `.bak` backup and `${VAR}` env redaction.
+- `--budget <tokens>` CI gate (exit code `1` on breach) and `--format table | json | markdown`.
+- `--demo` built-in 6-server benchmark mode and local mock stdio MCP server (`examples/mock-mcp-server.mjs`).
