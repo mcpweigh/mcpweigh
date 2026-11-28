@@ -12,7 +12,7 @@ export type TransportKind = 'stdio' | 'http' | 'sse';
 
 export type SeverityGrade = 'green' | 'yellow' | 'red';
 
-export type OutputFormat = 'table' | 'json' | 'markdown';
+export type OutputFormat = 'table' | 'json' | 'markdown' | 'html';
 
 export interface DiscoveredServer {
   /** Logical server name from the config key */

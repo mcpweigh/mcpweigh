@@ -227,3 +227,75 @@ export function renderMarkdownReport(report: WeighReport): string {
 export function renderJsonReport(report: WeighReport): string {
   return JSON.stringify(report, null, 2);
 }
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+export function renderHtmlReport(report: WeighReport): string {
+  const rowsHtml = report.servers
+    .map((srv) => {
+      const badgeColor =
+        srv.grade === 'red' ? '#ef4444' : srv.grade === 'yellow' ? '#f59e0b' : '#22c55e';
+      return `<tr>
+        <td><strong>${escapeHtml(srv.name)}</strong></td>
+        <td class="muted">${escapeHtml(srv.source)}</td>
+        <td>${srv.status === 'ok' ? srv.toolCount : '-'}</td>
+        <td style="color:${badgeColor};font-weight:700">${srv.status === 'ok' ? formatNumber(srv.totalTokens) : escapeHtml(srv.status)}</td>
+        <td>${srv.status === 'ok' ? `${srv.contextPercent.toFixed(1)}%` : '-'}</td>
+        <td>${srv.status === 'ok' ? `${formatUsd(srv.costPer1kTurnsUncached)} (${formatUsd(srv.costPer1kTurnsCached)})` : '-'}</td>
+        <td><span class="badge" style="background:${badgeColor}">${escapeHtml(srv.grade.toUpperCase())}</span></td>
+      </tr>`;
+    })
+    .join('\n');
+
+  const findingsHtml = report.findings
+    .slice(0, 8)
+    .map(
+      (f) => `<li><span class="badge" style="background:${f.severity === 'red' ? '#dc2626' : '#d97706'}">${escapeHtml(f.severity.toUpperCase())}</span> ${escapeHtml(f.message)} <span class="muted">(~${formatNumber(f.estimatedWasteTokens)} tokens)</span></li>`
+    )
+    .join('\n');
+
+  const pct = Math.max(0, Math.min(100, report.contextPercent));
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>mcpweigh Report — ${formatNumber(report.totalTokens)} tokens</title>
+<style>
+  body { margin:0; padding:32px; background:#0b1120; color:#e2e8f0; font-family:ui-sans-serif,system-ui,-apple-system,sans-serif; }
+  .card { max-width:960px; margin:0 auto; background:#0f172a; border:1px solid #1e293b; border-radius:14px; padding:28px; box-shadow:0 20px 40px rgba(0,0,0,.4); }
+  h1 { margin:0 0 8px; font-size:22px; }
+  .sub { color:#94a3b8; font-size:14px; margin-bottom:20px; }
+  .bar-wrap { background:#1e293b; border-radius:999px; height:12px; overflow:hidden; margin:12px 0 22px; }
+  .bar { height:100%; background:${pct >= 20 ? '#ef4444' : pct >= 10 ? '#f59e0b' : '#22c55e'}; width:${pct.toFixed(1)}%; }
+  table { width:100%; border-collapse:collapse; font-size:14px; margin-top:12px; }
+  th, td { text-align:left; padding:10px 12px; border-bottom:1px solid #1e293b; }
+  th { color:#94a3b8; font-weight:600; background:#1e293b55; }
+  .muted { color:#94a3b8; }
+  .badge { display:inline-block; padding:2px 8px; border-radius:6px; color:#fff; font-size:11px; font-weight:700; }
+  ul { padding-left:18px; line-height:1.7; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>⚖️ mcpweigh · ${formatNumber(report.totalTokens)} tokens (${report.contextPercent.toFixed(1)}%)</h1>
+    <div class="sub">Model: ${escapeHtml(report.model.displayName)} (${formatNumber(report.model.contextWindow)} ctx) · ${report.weighedServers} server(s), ${report.totalTools} tools · 1,000-turn cost: ${formatUsd(report.costPer1kTurnsUncached)} uncached / ${formatUsd(report.costPer1kTurnsCached)} cached</div>
+    <div class="bar-wrap"><div class="bar"></div></div>
+    <table>
+      <thead><tr><th>Server</th><th>Source</th><th>Tools</th><th>Tokens</th><th>Ctx %</th><th>$/1k Turns (Cached)</th><th>Grade</th></tr></thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+    ${findingsHtml ? `<h2 style="margin-top:26px;font-size:16px">Redundancy &amp; Bloat Findings</h2><ul>${findingsHtml}</ul>` : ''}
+  </div>
+</body>
+</html>
+`;
+}

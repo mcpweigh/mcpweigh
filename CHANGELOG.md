@@ -2,6 +2,13 @@
 
 All notable changes to `mcpweigh` are documented in this file.
 
+## [0.2.0] - 2026-11-28
+
+### Added
+- Remote **Streamable HTTP** and **SSE** MCP server weighing via opt-in `--allow-remote` flag (offline-only remains the default for privacy).
+- Self-contained dark-mode **HTML dashboard report** (`--format html --out report.html`).
+- `--out <path>` flag to save `html`, `json`, or `markdown` reports directly to disk.
+
 ## [0.1.0] - 2026-11-28
 
 ### Added

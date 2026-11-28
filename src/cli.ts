@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import fs from 'node:fs';
+import path from 'node:path';
 import chalk from 'chalk';
 import { Command } from 'commander';
 import { buildReport } from './analyzer.js';
@@ -6,6 +8,7 @@ import { buildDemoData } from './demo.js';
 import { discoverServers } from './discovery.js';
 import { DEFAULT_MODEL_ID, MODEL_CATALOG, resolveModel } from './models.js';
 import {
+  renderHtmlReport,
   renderJsonReport,
   renderMarkdownReport,
   renderTerminalReport,
@@ -19,9 +22,9 @@ const program = new Command();
 program
   .name('mcpweigh')
   .description(
-    'Weigh every MCP server in tokens — before your agent burns 23% of its context on tool definitions alone.'
+    'Weigh every MCP server in tokens — before your agent burns 22% of its context on tool definitions alone.'
   )
-  .version('0.1.0')
+  .version('0.2.0')
   .option('-c, --config <path>', 'Path to a specific MCP config file (JSON or TOML)')
   .option(
     '-m, --model <id>',
@@ -30,16 +33,18 @@ program
   )
   .option(
     '-f, --format <type>',
-    'Output format: table | json | markdown',
+    'Output format: table | json | markdown | html',
     'table'
   )
+  .option('-o, --out <path>', 'Write rendered report to a file (useful with --format html|json|markdown)')
   .option(
     '-b, --budget <tokens>',
     'Fail with exit code 1 if total MCP tool tokens exceed this threshold'
   )
   .option('--fix', 'Generate mcpweigh.slim.json disabling the heaviest/redundant servers')
   .option('--fix-out <path>', 'Output path for --fix slim config', 'mcpweigh.slim.json')
-  .option('--timeout <ms>', 'Per-server stdio handshake timeout in milliseconds', '10000')
+  .option('--allow-remote', 'Also probe remote Streamable HTTP / SSE MCP servers (disabled by default)', false)
+  .option('--timeout <ms>', 'Per-server handshake timeout in milliseconds', '10000')
   .option('--concurrency <n>', 'Number of MCP servers to weigh in parallel', '3')
   .option('--top <n>', 'Number of heaviest tools to include in report', '10')
   .option('--include-disabled', 'Include servers marked disabled in config', false)
@@ -52,8 +57,8 @@ program
       }
 
       const format = String(opts.format).toLowerCase() as OutputFormat;
-      if (!['table', 'json', 'markdown'].includes(format)) {
-        throw new Error(`Unsupported format "${opts.format}". Use: table, json, or markdown.`);
+      if (!['table', 'json', 'markdown', 'html'].includes(format)) {
+        throw new Error(`Unsupported format "${opts.format}". Use: table, json, markdown, or html.`);
       }
 
       const model = resolveModel(opts.model);
@@ -101,6 +106,7 @@ program
           model,
           timeoutMs: Number.isFinite(timeoutMs) ? timeoutMs : 10_000,
           concurrency: Number.isFinite(concurrency) ? concurrency : 3,
+          allowRemote: Boolean(opts.allowRemote),
         });
       }
 
@@ -113,16 +119,26 @@ program
           })
         : undefined;
 
+      let outputText: string;
       if (format === 'json') {
-        console.log(
-          slimResult
-            ? JSON.stringify({ report, slim: slimResult }, null, 2)
-            : renderJsonReport(report)
-        );
+        outputText = slimResult
+          ? JSON.stringify({ report, slim: slimResult }, null, 2)
+          : renderJsonReport(report);
       } else if (format === 'markdown') {
-        console.log(renderMarkdownReport(report));
+        outputText = renderMarkdownReport(report);
+      } else if (format === 'html') {
+        outputText = renderHtmlReport(report);
       } else {
-        console.log(renderTerminalReport(report, slimResult));
+        outputText = renderTerminalReport(report, slimResult);
+      }
+
+      if (opts.out) {
+        const dest = path.resolve(String(opts.out));
+        fs.mkdirSync(path.dirname(dest), { recursive: true });
+        fs.writeFileSync(dest, outputText, 'utf8');
+        console.log(chalk.green(`✓ Report written to ${dest}`));
+      } else {
+        console.log(outputText);
       }
 
       if (report.budget?.exceeded) {

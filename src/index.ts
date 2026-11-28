@@ -14,6 +14,7 @@ export {
   resolveModel,
 } from './models.js';
 export {
+  renderHtmlReport,
   renderJsonReport,
   renderMarkdownReport,
   renderTerminalReport,

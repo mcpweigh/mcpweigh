@@ -141,7 +141,7 @@ jobs:
 ## Roadmap
 
 - [x] **v0.1**: Auto-discovery for Claude Code, Claude Desktop, Cursor, Codex, VS Code + stdio `tools/list` weighing + redundancy/bloat analysis + `--fix` + `--budget` CI gate
-- [ ] **v0.2**: Streamable HTTP & SSE remote MCP server weighing (`--allow-remote`)
+- [x] **v0.2**: Streamable HTTP & SSE remote MCP server weighing (`--allow-remote`) + standalone HTML report (`--format html --out report.html`)
 - [ ] **v0.3**: Interactive TUI picker (`mcpweigh --interactive`) to toggle individual servers/tools and preview live context savings
 - [ ] **Pro / Enterprise (Planned)**: **Lazy-Load MCP Proxy** — a local MCP router that dynamically loads tool definitions on demand to cut context overhead by up to 80%, plus team budget policies & historical tracking
 

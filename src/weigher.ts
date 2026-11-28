@@ -1,5 +1,7 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { SSEClientTransport } from '@modelcontextprotocol/sdk/client/sse.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { estimateCostPer1kTurns } from './models.js';
 import { gradeServerTokens, weighTool } from './tokenizer.js';
 import type {
@@ -12,6 +14,7 @@ import type {
 export interface WeighServerOptions {
   timeoutMs?: number;
   model: ModelPricing;
+  allowRemote?: boolean;
 }
 
 function mergeProcessEnv(extra?: Record<string, string>): Record<string, string> {
@@ -112,6 +115,54 @@ export function buildServerWeightFromTools(
   };
 }
 
+async function listToolsRemote(
+  server: DiscoveredServer,
+  timeoutMs: number
+): Promise<RawMcpTool[]> {
+  if (!server.url) {
+    throw new Error(`Missing URL for ${server.transport} server`);
+  }
+  const url = new URL(server.url);
+  const transport =
+    server.transport === 'sse'
+      ? new SSEClientTransport(url)
+      : new StreamableHTTPClientTransport(url);
+
+  const client = new Client(
+    { name: 'mcpweigh', version: '0.2.0' },
+    { capabilities: {} }
+  );
+
+  let timer: NodeJS.Timeout | undefined;
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      reject(new Error(`Timed out after ${timeoutMs}ms waiting for remote tools/list`));
+    }, timeoutMs);
+  });
+
+  try {
+    await Promise.race([client.connect(transport), timeoutPromise]);
+    const response = await Promise.race([client.listTools(), timeoutPromise]);
+    return (response.tools ?? []).map((t) => ({
+      name: t.name,
+      description: t.description ?? '',
+      inputSchema: (t.inputSchema ?? {}) as Record<string, unknown>,
+    }));
+  } finally {
+    if (timer) clearTimeout(timer);
+    try {
+      await client.close();
+    } catch {
+      // Ignore close errors
+    }
+    try {
+      await transport.close();
+    } catch {
+      // Ignore transport close errors
+    }
+  }
+}
+
 export async function weighServer(
   server: DiscoveredServer,
   options: WeighServerOptions
@@ -119,14 +170,14 @@ export async function weighServer(
   const timeoutMs = options.timeoutMs ?? 10_000;
   const start = Date.now();
 
-  if (server.transport !== 'stdio') {
+  if (server.transport !== 'stdio' && !options.allowRemote) {
     return {
       name: server.name,
       source: server.source,
       configPath: server.configPath,
       transport: server.transport,
       status: 'skipped',
-      errorMessage: `Remote ${server.transport.toUpperCase()} transport inspection is not enabled in offline mode`,
+      errorMessage: `Remote ${server.transport.toUpperCase()} skipped in offline mode (pass --allow-remote to probe)`,
       durationMs: Date.now() - start,
       toolCount: 0,
       totalTokens: 0,
@@ -139,7 +190,10 @@ export async function weighServer(
   }
 
   try {
-    const rawTools = await listToolsStdio(server, timeoutMs);
+    const rawTools =
+      server.transport === 'stdio'
+        ? await listToolsStdio(server, timeoutMs)
+        : await listToolsRemote(server, timeoutMs);
     return buildServerWeightFromTools(
       server,
       rawTools,

@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { buildReport } from '../src/analyzer.js';
 import { buildDemoData } from '../src/demo.js';
 import { estimateCostPer1kTurns, resolveModel } from '../src/models.js';
-import { renderMarkdownReport } from '../src/reporter.js';
+import { renderHtmlReport, renderMarkdownReport } from '../src/reporter.js';
 import { generateSlimConfig } from '../src/slimmer.js';
 import { countTokens, weighTool } from '../src/tokenizer.js';
 import { buildServerWeightFromTools } from '../src/weigher.js';
@@ -103,5 +103,15 @@ describe('tokenizer, analyzer, and slimmer', () => {
     expect(written.mcpServers.github.env.GITHUB_PERSONAL_ACCESS_TOKEN).toBe(
       '${GITHUB_PERSONAL_ACCESS_TOKEN}'
     );
+  });
+
+  it('renders self-contained HTML report with escaped content', () => {
+    const model = resolveModel('claude-sonnet-4-5');
+    const demo = buildDemoData(model);
+    const report = buildReport(demo.weighed, model);
+    const html = renderHtmlReport(report);
+    expect(html).toContain('<!doctype html>');
+    expect(html).toContain('mcpweigh');
+    expect(html).toContain('playwright');
   });
 });
