@@ -55,16 +55,16 @@
 
 ```bash
 # 1. 自动扫描并称重本机所有已配置的 MCP Server
-npx mcpweigh
+npx @farryq/mcpweigh
 
 # 2. 无需配置，立即体验 6 个常见 MCP Server 的真实称重 Demo
-npx mcpweigh --demo
+npx @farryq/mcpweigh --demo
 
 # 3. 一键生成瘦身配置 mcpweigh.slim.json（禁用最重/冗余 Server）
-npx mcpweigh --fix
+npx @farryq/mcpweigh --fix
 
 # 4. 在 CI 中设置 Token 预算红线（超标自动返回退出码 1）
-npx mcpweigh --budget 15000 --format markdown
+npx @farryq/mcpweigh --budget 15000 --format markdown
 ```
 
 ---
@@ -104,7 +104,7 @@ jobs:
           node-version: 22
       - name: Check MCP tool token budget
         run: |
-          npx mcpweigh --config .mcp.json --budget 15000 --format markdown >> "$GITHUB_STEP_SUMMARY"
+          npx @farryq/mcpweigh --config .mcp.json --budget 15000 --format markdown >> "$GITHUB_STEP_SUMMARY"
 ```
 
 ---

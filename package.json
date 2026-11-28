@@ -1,5 +1,5 @@
 {
-  "name": "mcpweigh",
+  "name": "@farryq/mcpweigh",
   "version": "0.1.0",
   "description": "Weigh every MCP server in tokens — before your agent burns 22% of its context on tool definitions alone.",
   "homepage": "https://github.com/mcpweigh/mcpweigh#readme",
@@ -25,7 +25,7 @@
   "license": "MIT",
   "type": "module",
   "bin": {
-    "mcpweigh": "./dist/cli.js"
+    "mcpweigh": "dist/cli.js"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

@@ -1,6 +1,6 @@
 # mcpweigh v0.1.0 Launch Kit
 
-All posts below are grounded strictly in real, verified v0.1.0 behavior and numbers from `npx mcpweigh --demo`.
+All posts below are grounded strictly in real, verified v0.1.0 behavior and numbers from `npx @farryq/mcpweigh --demo`.
 
 ---
 
@@ -20,14 +20,14 @@ All posts below are grounded strictly in real, verified v0.1.0 behavior and numb
 - **Redundancy & Bloat Detection**: Flags exact duplicate tool names across servers (e.g., `github` and `linear` both exposing `create_issue`), overlapping capability buckets, verbose descriptions, and deeply nested JSON Schemas.
 - **One-Command Slimming (`--fix`)**: Generates `mcpweigh.slim.json` disabling the heaviest/redundant servers, backs up existing output to `.bak`, and replaces any `env` values with `${VAR}` placeholders for safety.
 - **CI Budget Gate (`--budget`)**: Exits with code `1` when total MCP tool tokens exceed your threshold; supports `--format table | json | markdown` for GitHub Actions Job Summaries.
-- **Instant Preview (`--demo`)**: Run `npx mcpweigh --demo` with zero setup to inspect a realistic 6-server benchmark.
+- **Instant Preview (`--demo`)**: Run `npx @farryq/mcpweigh --demo` with zero setup to inspect a realistic 6-server benchmark.
 
 ### Quick Start
 ```bash
-npx mcpweigh
-npx mcpweigh --demo
-npx mcpweigh --fix
-npx mcpweigh --budget 15000 --format markdown
+npx @farryq/mcpweigh
+npx @farryq/mcpweigh --demo
+npx @farryq/mcpweigh --fix
+npx @farryq/mcpweigh --budget 15000 --format markdown
 ```
 ```
 
@@ -47,8 +47,8 @@ Every enabled MCP server injects every tool's name, description, and full JSON S
 
 So I built `mcpweigh` (MIT, TypeScript/Node 20+, 100% local, zero telemetry):
 
-  npx mcpweigh
-  npx mcpweigh --demo   # preview without local MCP configs
+  npx @farryq/mcpweigh
+  npx @farryq/mcpweigh --demo   # preview without local MCP configs
 
 What it does:
 - Auto-discovers configs across Claude Code, Claude Desktop, Cursor, Codex (`config.toml`), and VS Code.
@@ -77,9 +77,9 @@ If you use Claude Code / Cursor / Codex with a bunch of MCP servers enabled glob
 I got tired of guessing which server was bloating my context, so I built a tiny open-source CLI called **mcpweigh** (MIT, 100% local, zero network calls):
 
 ```bash
-npx mcpweigh
+npx @farryq/mcpweigh
 # or preview with sample data first:
-npx mcpweigh --demo
+npx @farryq/mcpweigh --demo
 ```
 
 It reads your existing Claude Code (`~/.claude.json`, `.mcp.json`), Claude Desktop, Cursor, Codex, and VS Code configs, runs a quick local `tools/list` handshake, and prints a leaderboard like `du -sh` for MCP context:
@@ -131,7 +131,7 @@ I built `mcpweigh` — `du -sh` for your AI agent's context window.
 
 100% local, zero backend, works with Claude Code, Cursor, Codex & VS Code:
 
-npx mcpweigh
+npx @farryq/mcpweigh
 
 🧵👇
 ```
@@ -150,10 +150,10 @@ Every enabled MCP server injects every tool's name, description & full JSON Sche
 ```text
 Two flags I actually use every day:
 
-1. `npx mcpweigh --fix`
+1. `npx @farryq/mcpweigh --fix`
 Generates `mcpweigh.slim.json` disabling the heaviest servers (env secrets are safely replaced with ${VAR}). Cut my demo setup from 43.7k → 9.1k tokens (-79%).
 
-2. `npx mcpweigh --budget 15000 --format markdown`
+2. `npx @farryq/mcpweigh --budget 15000 --format markdown`
 Gates team `.mcp.json` PRs in GitHub Actions.
 ```
 
@@ -161,7 +161,7 @@ Gates team `.mcp.json` PRs in GitHub Actions.
 ```text
 Open-source (MIT), zero telemetry, zero network calls.
 
-Try `npx mcpweigh --demo` in 2 seconds or check the repo:
+Try `npx @farryq/mcpweigh --demo` in 2 seconds or check the repo:
 https://github.com/mcpweigh/mcpweigh
 
 How many tokens is your MCP setup burning right now?
@@ -183,10 +183,10 @@ How many tokens is your MCP setup burning right now?
 
 ```bash
 # 直接称重本机配置（自动扫描 Claude Code / Claude Desktop / Cursor / Codex / VS Code）
-npx mcpweigh
+npx @farryq/mcpweigh
 
 # 还没配 MCP 也可以直接跑内置 6-Server 基准 Demo 看效果
-npx mcpweigh --demo
+npx @farryq/mcpweigh --demo
 ```
 
 ### 核心实现思路
@@ -195,8 +195,8 @@ npx mcpweigh --demo
 3. **诚实成本估算**：同时列出无缓存和 Prompt Caching（90% 读缓存折扣）的每千轮隐性成本（支持 Claude 4.5 / GPT-5 / Gemini）。
 4. **冗余与臃肿检测**：揪出跨 Server 同名工具冲突（比如 `github` 和 `linear` 都暴露了 `create_issue`）、能力重叠、超长描述和深嵌套 Schema。
 5. **一键瘦身与 CI 门禁**：
-   - `npx mcpweigh --fix` 生成 `mcpweigh.slim.json`（自动备份原文件，并把 `env` 密钥脱敏为 `${VAR}` 占位符）；
-   - `npx mcpweigh --budget 15000 --format markdown` 可直接接进 GitHub Actions，超预算返回退出码 `1`，防止团队 `.mcp.json` 悄悄膨胀。
+   - `npx @farryq/mcpweigh --fix` 生成 `mcpweigh.slim.json`（自动备份原文件，并把 `env` 密钥脱敏为 `${VAR}` 占位符）；
+   - `npx @farryq/mcpweigh --budget 15000 --format markdown` 可直接接进 GitHub Actions，超预算返回退出码 `1`，防止团队 `.mcp.json` 悄悄膨胀。
 
 在 6 个常见 Server 的 Demo 基准里，61 个工具在输入第一句 `"hello"` 之前就已经吃掉了 **43,707 tokens（Claude 200K 上下文的 21.9%）**；全局禁用掉最重的 `playwright` 和 `github` 后，直接降到 **9,184 tokens（省 79%）**。
 

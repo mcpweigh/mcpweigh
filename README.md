@@ -55,16 +55,16 @@ Run directly with `npx` (Node.js 20+):
 
 ```bash
 # 1. Weigh all MCP servers configured on your machine
-npx mcpweigh
+npx @farryq/mcpweigh
 
 # 2. Preview immediately with a realistic 6-server benchmark (no config needed)
-npx mcpweigh --demo
+npx @farryq/mcpweigh --demo
 
 # 3. Generate a slimmed config disabling the heaviest/redundant servers
-npx mcpweigh --fix
+npx @farryq/mcpweigh --fix
 
 # 4. Enforce a strict token budget in CI (exits with code 1 if exceeded)
-npx mcpweigh --budget 15000 --format markdown
+npx @farryq/mcpweigh --budget 15000 --format markdown
 ```
 
 Or try it locally against the included mock stdio MCP server:
@@ -125,7 +125,7 @@ jobs:
           node-version: 22
       - name: Check MCP tool token budget
         run: |
-          npx mcpweigh --config .mcp.json --budget 15000 --format markdown >> "$GITHUB_STEP_SUMMARY"
+          npx @farryq/mcpweigh --config .mcp.json --budget 15000 --format markdown >> "$GITHUB_STEP_SUMMARY"
 ```
 
 ---
