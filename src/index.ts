@@ -1,0 +1,47 @@
+export { analyzeFindings, buildRecommendations, buildReport } from './analyzer.js';
+export { buildDemoData } from './demo.js';
+export {
+  discoverServers,
+  getCandidateConfigPaths,
+  parseConfigFile,
+  parseJsonConfigContent,
+  parseTomlConfigContent,
+} from './discovery.js';
+export {
+  DEFAULT_MODEL_ID,
+  estimateCostPer1kTurns,
+  MODEL_CATALOG,
+  resolveModel,
+} from './models.js';
+export {
+  renderJsonReport,
+  renderMarkdownReport,
+  renderTerminalReport,
+} from './reporter.js';
+export { generateSlimConfig, type SlimResult } from './slimmer.js';
+export {
+  computeSchemaDepth,
+  countSchemaParameters,
+  countTokens,
+  gradeServerTokens,
+  gradeToolTokens,
+  weighTool,
+} from './tokenizer.js';
+export type {
+  ClientSource,
+  DiscoveredServer,
+  ModelPricing,
+  OutputFormat,
+  RawMcpTool,
+  RedundancyFinding,
+  ServerWeight,
+  SeverityGrade,
+  SlimRecommendation,
+  ToolWeight,
+  WeighReport,
+} from './types.js';
+export {
+  buildServerWeightFromTools,
+  weighServer,
+  weighServers,
+} from './weigher.js';

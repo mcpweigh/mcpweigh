@@ -1,0 +1,138 @@
+#!/usr/bin/env node
+import chalk from 'chalk';
+import { Command } from 'commander';
+import { buildReport } from './analyzer.js';
+import { buildDemoData } from './demo.js';
+import { discoverServers } from './discovery.js';
+import { DEFAULT_MODEL_ID, MODEL_CATALOG, resolveModel } from './models.js';
+import {
+  renderJsonReport,
+  renderMarkdownReport,
+  renderTerminalReport,
+} from './reporter.js';
+import { generateSlimConfig } from './slimmer.js';
+import type { OutputFormat } from './types.js';
+import { weighServers } from './weigher.js';
+
+const program = new Command();
+
+program
+  .name('mcpweigh')
+  .description(
+    'Weigh every MCP server in tokens — before your agent burns 23% of its context on tool definitions alone.'
+  )
+  .version('0.1.0')
+  .option('-c, --config <path>', 'Path to a specific MCP config file (JSON or TOML)')
+  .option(
+    '-m, --model <id>',
+    `Model for context window & cost calculation (${Object.keys(MODEL_CATALOG).join(', ')})`,
+    DEFAULT_MODEL_ID
+  )
+  .option(
+    '-f, --format <type>',
+    'Output format: table | json | markdown',
+    'table'
+  )
+  .option(
+    '-b, --budget <tokens>',
+    'Fail with exit code 1 if total MCP tool tokens exceed this threshold'
+  )
+  .option('--fix', 'Generate mcpweigh.slim.json disabling the heaviest/redundant servers')
+  .option('--fix-out <path>', 'Output path for --fix slim config', 'mcpweigh.slim.json')
+  .option('--timeout <ms>', 'Per-server stdio handshake timeout in milliseconds', '10000')
+  .option('--concurrency <n>', 'Number of MCP servers to weigh in parallel', '3')
+  .option('--top <n>', 'Number of heaviest tools to include in report', '10')
+  .option('--include-disabled', 'Include servers marked disabled in config', false)
+  .option('--demo', 'Run with realistic sample MCP servers (no local config needed)', false)
+  .option('--no-color', 'Disable ANSI colors in terminal output')
+  .action(async (opts) => {
+    try {
+      if (opts.color === false) {
+        chalk.level = 0;
+      }
+
+      const format = String(opts.format).toLowerCase() as OutputFormat;
+      if (!['table', 'json', 'markdown'].includes(format)) {
+        throw new Error(`Unsupported format "${opts.format}". Use: table, json, or markdown.`);
+      }
+
+      const model = resolveModel(opts.model);
+      const budget =
+        opts.budget !== undefined ? Number.parseInt(String(opts.budget), 10) : undefined;
+      if (budget !== undefined && (!Number.isFinite(budget) || budget <= 0)) {
+        throw new Error(`Invalid --budget value "${opts.budget}". Must be a positive integer.`);
+      }
+
+      const timeoutMs = Number.parseInt(String(opts.timeout), 10);
+      const concurrency = Number.parseInt(String(opts.concurrency), 10);
+      const top = Number.parseInt(String(opts.top), 10);
+
+      let discovered;
+      let weighed;
+
+      if (opts.demo) {
+        const demo = buildDemoData(model);
+        discovered = demo.discovered;
+        weighed = demo.weighed;
+      } else {
+        discovered = discoverServers({
+          customConfigPath: opts.config,
+          includeDisabled: Boolean(opts.includeDisabled),
+        });
+
+        if (discovered.length === 0) {
+          if (format === 'json') {
+            const emptyReport = buildReport([], model, { budget, top });
+            console.log(renderJsonReport(emptyReport));
+          } else {
+            console.log(
+              chalk.yellow(
+                '\n  No MCP servers found in Claude Code, Claude Desktop, Cursor, Codex, or VS Code configs.\n'
+              ) +
+                chalk.gray(
+                  '  Tip: Pass --config <path> to weigh a specific file, or run `mcpweigh --demo` to preview.\n'
+                )
+            );
+          }
+          return;
+        }
+
+        weighed = await weighServers(discovered, {
+          model,
+          timeoutMs: Number.isFinite(timeoutMs) ? timeoutMs : 10_000,
+          concurrency: Number.isFinite(concurrency) ? concurrency : 3,
+        });
+      }
+
+      const report = buildReport(weighed, model, { budget, top });
+
+      const slimResult = opts.fix
+        ? generateSlimConfig(report, discovered, {
+            outputPath: opts.fixOut,
+            targetBudget: budget,
+          })
+        : undefined;
+
+      if (format === 'json') {
+        console.log(
+          slimResult
+            ? JSON.stringify({ report, slim: slimResult }, null, 2)
+            : renderJsonReport(report)
+        );
+      } else if (format === 'markdown') {
+        console.log(renderMarkdownReport(report));
+      } else {
+        console.log(renderTerminalReport(report, slimResult));
+      }
+
+      if (report.budget?.exceeded) {
+        process.exitCode = 1;
+      }
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      console.error(chalk.red(`Error: ${message}`));
+      process.exitCode = 2;
+    }
+  });
+
+program.parse();

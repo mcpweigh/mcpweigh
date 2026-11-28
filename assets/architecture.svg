@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 220" width="880" height="220">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+  </defs>
+  <rect width="880" height="220" rx="12" fill="#0f172a" stroke="#1e293b" stroke-width="1.5"/>
+
+  <g font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif">
+    <!-- Box 1: Configs -->
+    <rect x="24" y="34" width="166" height="152" rx="10" fill="#1e293b" stroke="#334155"/>
+    <text x="107" y="60" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700">1. Auto-Discovery</text>
+    <text x="107" y="86" text-anchor="middle" fill="#cbd5e1" font-size="11.5">~/.claude.json</text>
+    <text x="107" y="106" text-anchor="middle" fill="#cbd5e1" font-size="11.5">.mcp.json</text>
+    <text x="107" y="126" text-anchor="middle" fill="#cbd5e1" font-size="11.5">~/.cursor/mcp.json</text>
+    <text x="107" y="146" text-anchor="middle" fill="#cbd5e1" font-size="11.5">~/.codex/config.toml</text>
+    <text x="107" y="166" text-anchor="middle" fill="#cbd5e1" font-size="11.5">.vscode/mcp.json</text>
+
+    <line x1="190" y1="110" x2="224" y2="110" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <!-- Box 2: Stdio Handshake -->
+    <rect x="230" y="48" width="166" height="124" rx="10" fill="#1e293b" stroke="#334155"/>
+    <text x="313" y="76" text-anchor="middle" fill="#a78bfa" font-size="13" font-weight="700">2. Live Stdio Probe</text>
+    <text x="313" y="102" text-anchor="middle" fill="#cbd5e1" font-size="11.5">MCP SDK Client</text>
+    <text x="313" y="122" text-anchor="middle" fill="#cbd5e1" font-size="11.5">tools/list Handshake</text>
+    <text x="313" y="142" text-anchor="middle" fill="#94a3b8" font-size="11">100% Local · Zero Network</text>
+
+    <line x1="396" y1="110" x2="430" y2="110" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <!-- Box 3: Tokenizer & Analyzer -->
+    <rect x="436" y="48" width="186" height="124" rx="10" fill="#1e293b" stroke="#334155"/>
+    <text x="529" y="76" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="700">3. Weigh &amp; Analyze</text>
+    <text x="529" y="102" text-anchor="middle" fill="#cbd5e1" font-size="11.5">Local BPE Tokenizer</text>
+    <text x="529" y="122" text-anchor="middle" fill="#cbd5e1" font-size="11.5">Overlap &amp; Bloat Detector</text>
+    <text x="529" y="142" text-anchor="middle" fill="#94a3b8" font-size="11">Uncached &amp; Cached $/1k</text>
+
+    <line x1="622" y1="110" x2="656" y2="110" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <!-- Box 4: Outputs -->
+    <rect x="662" y="34" width="194" height="152" rx="10" fill="#1e293b" stroke="#22c55e" stroke-opacity="0.6"/>
+    <text x="759" y="60" text-anchor="middle" fill="#4ade80" font-size="13" font-weight="700">4. Actionable Output</text>
+    <text x="759" y="88" text-anchor="middle" fill="#e2e8f0" font-size="11.5">Terminal Leaderboard</text>
+    <text x="759" y="110" text-anchor="middle" fill="#e2e8f0" font-size="11.5">--fix → mcpweigh.slim.json</text>
+    <text x="759" y="132" text-anchor="middle" fill="#e2e8f0" font-size="11.5">--budget → CI Exit Code 1</text>
+    <text x="759" y="154" text-anchor="middle" fill="#e2e8f0" font-size="11.5">--format json | markdown</text>
+  </g>
+</svg>
