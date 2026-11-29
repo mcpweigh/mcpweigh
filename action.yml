@@ -24,7 +24,7 @@ runs:
     - name: Run mcpweigh budget check
       shell: bash
       run: |
-        npx -y @farryq/mcpweigh@0.1.0 \
+        npx -y @farryq/mcpweigh@latest \
           --config "${{ inputs.config }}" \
           --budget "${{ inputs.budget }}" \
           --model "${{ inputs.model }}" \

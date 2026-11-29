@@ -1,6 +1,6 @@
 {
   "name": "@farryq/mcpweigh",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Weigh every MCP server in tokens — before your agent burns 22% of its context on tool definitions alone.",
   "homepage": "https://github.com/mcpweigh/mcpweigh#readme",
   "repository": {

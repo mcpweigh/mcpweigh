@@ -28,11 +28,11 @@
 
 **`mcpweigh` 就是 AI Agent 上下文领域的 `du -sh`。**
 
-- **全客户端自动发现**：一键解析 Claude Code（`~/.claude.json` 与 `.mcp.json`）、Claude Desktop、Cursor（`~/.cursor/mcp.json`）、Codex（`~/.codex/config.toml`）、VS Code（`.vscode/mcp.json`）。
-- **真实称重**：基于 `@modelcontextprotocol/sdk` 在本地通过 stdio 握手拉取真实 `tools/list`，使用 `gpt-tokenizer` 本地精确统计每个工具的 Token 占用。
-- **诚实成本核算**：同时给出 **Uncached（无缓存）** 与 **Prompt Caching（90% 缓存命中）** 的每 1,000 轮隐性成本（支持 Claude 4.5、GPT-5、Gemini 等主流模型）。
-- **冗余与臃肿检测**：自动揪出跨 Server 同名工具冲突（如 `github` 和 `linear` 都有 `create_issue`）、能力重叠、超长 description 与深嵌套 Schema。
-- **一键瘦身 (`--fix`) & CI 预算门禁 (`--budget`)**。
+- **8 大主流客户端自动发现**：Claude Code（`~/.claude.json` 与 `.mcp.json`）、Claude Desktop、Cursor、Codex（`config.toml`）、VS Code、**Windsurf**、**Cline** 与 **Zed**（`context_servers`）。
+- **真实称重**：基于 `@modelcontextprotocol/sdk` 本地 stdio 握手拉取真实 `tools/list`（支持 `--allow-remote` 探测 Streamable HTTP / SSE），使用 `gpt-tokenizer` 精确统计 Token。
+- **本地懒加载元代理 (`mcpweigh proxy`)**：无需卸载任何 MCP Server，对外只暴露 **3 个轻量元工具（总计 < 500 tokens）**，按需搜索、拉 Schema 并调用底层真实工具，上下文占用最高直降 **99%**！
+- **诚实成本核算**：同时列出 **Uncached（无缓存）** 与 **Prompt Caching（90% 缓存命中）** 的每千轮成本。
+- **一键瘦身 (`--fix`)、快照对比 (`mcpweigh diff`)、暗黑 HTML 报告 (`--format html`) 与 CI 预算门禁 (`--budget` / `--fail-on-duplicate` / `action.yml`)**。
 
 ---
 

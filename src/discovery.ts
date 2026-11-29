@@ -112,6 +112,33 @@ export function parseJsonConfigContent(
     servers.push(...extractServersFromRecord(obj.servers, source, configPath));
   }
 
+  // Zed ~/.config/zed/settings.json uses "context_servers" with nested command.path/args
+  if (obj.context_servers && typeof obj.context_servers === 'object' && !Array.isArray(obj.context_servers)) {
+    for (const [name, raw] of Object.entries(obj.context_servers as Record<string, unknown>)) {
+      if (!raw || typeof raw !== 'object') continue;
+      const entry = raw as Record<string, unknown>;
+      const cmdObj = entry.command;
+      if (cmdObj && typeof cmdObj === 'object' && !Array.isArray(cmdObj)) {
+        const c = cmdObj as Record<string, unknown>;
+        const normalized = normalizeServerEntry(
+          name,
+          {
+            command: typeof c.path === 'string' ? c.path : undefined,
+            args: Array.isArray(c.args) ? c.args.map(String) : [],
+            env: c.env && typeof c.env === 'object' ? (c.env as Record<string, string>) : undefined,
+            enabled: typeof entry.enabled === 'boolean' ? entry.enabled : undefined,
+          },
+          'zed',
+          configPath
+        );
+        if (normalized) servers.push(normalized);
+      } else {
+        const normalized = normalizeServerEntry(name, raw, 'zed', configPath);
+        if (normalized) servers.push(normalized);
+      }
+    }
+  }
+
   // Claude Code ~/.claude.json project-scoped mcpServers
   if (obj.projects && typeof obj.projects === 'object' && !Array.isArray(obj.projects)) {
     const projects = obj.projects as Record<string, unknown>;
@@ -221,6 +248,9 @@ export function getCandidateConfigPaths(options: DiscoveryOptions = {}): Array<{
     { source: 'cursor-project', path: path.join(cwd, '.cursor', 'mcp.json') },
     { source: 'codex', path: path.join(homeDir, '.codex', 'config.toml') },
     { source: 'vscode', path: path.join(cwd, '.vscode', 'mcp.json') },
+    { source: 'windsurf', path: path.join(homeDir, '.codeium', 'windsurf', 'mcp_config.json') },
+    { source: 'cline', path: path.join(homeDir, '.cline', 'mcp_settings.json') },
+    { source: 'zed', path: path.join(homeDir, '.config', 'zed', 'settings.json') },
   ];
 }
 

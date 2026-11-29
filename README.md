@@ -28,11 +28,12 @@ If you run 6–12 servers in Claude Code, Cursor, Codex, or VS Code (`playwright
 
 **`mcpweigh` is `du -sh` for your AI agent's context window.**
 
-- **Auto-discovers** configs across Claude Code (`~/.claude.json`, `.mcp.json`), Claude Desktop, Cursor (`~/.cursor/mcp.json`), Codex (`~/.codex/config.toml`), and VS Code (`.vscode/mcp.json`).
-- **Weighs real tool schemas** by performing a local stdio `tools/list` handshake via `@modelcontextprotocol/sdk` and counting tokens locally with `gpt-tokenizer`.
+- **Auto-discovers** configs across **8 AI coding clients**: Claude Code (`~/.claude.json`, `.mcp.json`), Claude Desktop, Cursor (`~/.cursor/mcp.json`), Codex (`~/.codex/config.toml`), VS Code (`.vscode/mcp.json`), **Windsurf**, **Cline**, and **Zed** (`context_servers`).
+- **Weighs real tool schemas** by performing a local stdio `tools/list` handshake via `@modelcontextprotocol/sdk` and counting tokens locally with `gpt-tokenizer` (plus opt-in `--allow-remote` for Streamable HTTP / SSE).
 - **Honest cost math** showing both **uncached** and **prompt-cached (90% read discount)** 1,000-turn costs across Claude, GPT-5, and Gemini models.
 - **Flags bloat & overlap**: catches duplicate tool names across servers (e.g., `github` + `linear` both exposing `create_issue`), overlapping capabilities, verbose descriptions, and deeply nested JSON Schemas.
-- **One-command slimming (`--fix`)** and **CI budget enforcement (`--budget`)**.
+- **Lazy-Load Meta-MCP Gateway (`mcpweigh proxy`)**: keep all your MCP servers while exposing only **3 tiny meta-tools (< 500 tokens total)** — cutting 43,707 tokens down by **99%** on demand!
+- **One-command slimming (`--fix`)**, **snapshot diff (`mcpweigh diff`)**, **standalone HTML report (`--format html`)**, and **CI budget enforcement (`--budget`, `--fail-on-duplicate`, `action.yml`)**.
 
 ---
 
@@ -65,7 +66,13 @@ npx @farryq/mcpweigh --demo
 npx @farryq/mcpweigh --fix
 
 # 4. Enforce a strict token budget in CI (exits with code 1 if exceeded)
-npx @farryq/mcpweigh --budget 15000 --format markdown
+npx @farryq/mcpweigh --budget 15000 --fail-on-duplicate --format markdown
+
+# 5. Cut context by ~99% without uninstalling servers: run the local Lazy-Load Proxy
+npx @farryq/mcpweigh proxy --print-config
+
+# 6. Diff two JSON snapshots (before vs. after PR or slimming)
+npx @farryq/mcpweigh diff before.json after.json --format markdown
 ```
 
 Or try it locally against the included mock stdio MCP server:
@@ -142,9 +149,9 @@ jobs:
 ## Roadmap
 
 - [x] **v0.1**: Auto-discovery for Claude Code, Claude Desktop, Cursor, Codex, VS Code + stdio `tools/list` weighing + redundancy/bloat analysis + `--fix` + `--budget` CI gate
-- [x] **v0.2**: Streamable HTTP & SSE remote MCP server weighing (`--allow-remote`) + standalone HTML report (`--format html --out report.html`)
-- [ ] **v0.3**: Interactive TUI picker (`mcpweigh --interactive`) to toggle individual servers/tools and preview live context savings
-- [ ] **Pro / Enterprise (Planned)**: **Lazy-Load MCP Proxy** — a local MCP router that dynamically loads tool definitions on demand to cut context overhead by up to 80%, plus team budget policies & historical tracking
+- [x] **v0.2**: Streamable HTTP & SSE remote MCP server weighing (`--allow-remote`) + standalone HTML report (`--format html --out report.html`) + GitHub Action (`action.yml`)
+- [x] **v0.3**: Local **Lazy-Load Meta-MCP Proxy** (`mcpweigh proxy` — 3 meta-tools < 500 tokens, up to 99% context reduction) + Windsurf / Cline / Zed discovery + `mcpweigh diff` snapshots
+- [ ] **Pro / Enterprise (Planned)**: Team policy enforcement, historical context-drift dashboard, and custom enterprise MCP gateway consulting
 
 ---
 

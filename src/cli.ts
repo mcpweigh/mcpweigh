@@ -5,8 +5,10 @@ import chalk from 'chalk';
 import { Command } from 'commander';
 import { buildReport } from './analyzer.js';
 import { buildDemoData } from './demo.js';
+import { diffReports, renderDiffMarkdown, renderDiffTerminal } from './diff.js';
 import { discoverServers } from './discovery.js';
 import { DEFAULT_MODEL_ID, MODEL_CATALOG, resolveModel } from './models.js';
+import { formatProxyConfigSnippet, startProxyServer } from './proxy.js';
 import {
   renderHtmlReport,
   renderJsonReport,
@@ -14,17 +16,18 @@ import {
   renderTerminalReport,
 } from './reporter.js';
 import { generateSlimConfig } from './slimmer.js';
-import type { OutputFormat } from './types.js';
+import type { OutputFormat, WeighReport } from './types.js';
 import { weighServers } from './weigher.js';
 
 const program = new Command();
 
 program
   .name('mcpweigh')
+  .enablePositionalOptions()
   .description(
     'Weigh every MCP server in tokens — before your agent burns 22% of its context on tool definitions alone.'
   )
-  .version('0.2.0')
+  .version('0.3.0')
   .option('-c, --config <path>', 'Path to a specific MCP config file (JSON or TOML)')
   .option(
     '-m, --model <id>',
@@ -145,6 +148,57 @@ program
       const hasDuplicate = report.findings.some((f) => f.kind === 'duplicate-name');
       if (report.budget?.exceeded || (opts.failOnDuplicate && hasDuplicate)) {
         process.exitCode = 1;
+      }
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      console.error(chalk.red(`Error: ${message}`));
+      process.exitCode = 2;
+    }
+  });
+
+program
+  .command('proxy')
+  .description(
+    'Start a local lazy-load meta-MCP stdio gateway exposing only 3 meta-tools (~350 tokens) to cut context overhead by up to 99%'
+  )
+  .option('-c, --config <path>', 'Path to a specific MCP config file to proxy (JSON or TOML)')
+  .option('--timeout <ms>', 'Per-server connection timeout in ms', '10000')
+  .option('--print-config', 'Print the drop-in JSON config snippet for Claude Code / Cursor / Windsurf', false)
+  .action(async (opts) => {
+    try {
+      const configPath = opts.config ?? program.opts().config;
+      if (opts.printConfig) {
+        console.log(formatProxyConfigSnippet(configPath));
+        return;
+      }
+      const discovered = discoverServers({ customConfigPath: configPath });
+      const timeoutMs = Number.parseInt(String(opts.timeout), 10);
+      await startProxyServer(discovered, {
+        timeoutMs: Number.isFinite(timeoutMs) ? timeoutMs : 10_000,
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      console.error(chalk.red(`Error: ${message}`));
+      process.exitCode = 2;
+    }
+  });
+
+program
+  .command('diff <before> <after>')
+  .description('Compare two `mcpweigh --format json` snapshot files to track context-window changes')
+  .option('-f, --format <type>', 'Output format: table | markdown | json', 'table')
+  .action((beforePath: string, afterPath: string, opts) => {
+    try {
+      const before = JSON.parse(fs.readFileSync(path.resolve(beforePath), 'utf8')) as WeighReport;
+      const after = JSON.parse(fs.readFileSync(path.resolve(afterPath), 'utf8')) as WeighReport;
+      const diff = diffReports(before, after);
+      const fmt = String(opts.format).toLowerCase();
+      if (fmt === 'json') {
+        console.log(JSON.stringify(diff, null, 2));
+      } else if (fmt === 'markdown') {
+        console.log(renderDiffMarkdown(diff));
+      } else {
+        console.log(renderDiffTerminal(diff));
       }
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);

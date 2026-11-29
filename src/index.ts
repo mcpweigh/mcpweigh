@@ -1,12 +1,25 @@
 export { analyzeFindings, buildRecommendations, buildReport } from './analyzer.js';
 export { buildDemoData } from './demo.js';
 export {
+  diffReports,
+  renderDiffMarkdown,
+  renderDiffTerminal,
+  type ReportDiff,
+  type ServerDelta,
+} from './diff.js';
+export {
   discoverServers,
   getCandidateConfigPaths,
   parseConfigFile,
   parseJsonConfigContent,
   parseTomlConfigContent,
 } from './discovery.js';
+export {
+  formatProxyConfigSnippet,
+  LazyMcpRouter,
+  PROXY_META_TOOLS,
+  startProxyServer,
+} from './proxy.js';
 export {
   DEFAULT_MODEL_ID,
   estimateCostPer1kTurns,

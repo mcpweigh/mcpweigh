@@ -146,4 +146,35 @@ url = "https://mcp.example.com/sse"
     });
     expect(withDisabled.map((s) => s.name)).toContain('off_srv');
   });
+
+  it('discovers Windsurf, Cline, and Zed context_servers configs', () => {
+    const fakeHome = makeTempDir();
+    const fakeCwd = makeTempDir();
+
+    fs.mkdirSync(path.join(fakeHome, '.codeium', 'windsurf'), { recursive: true });
+    fs.writeFileSync(
+      path.join(fakeHome, '.codeium', 'windsurf', 'mcp_config.json'),
+      JSON.stringify({ mcpServers: { windsurf_srv: { command: 'node', args: ['w.js'] } } })
+    );
+
+    fs.mkdirSync(path.join(fakeHome, '.cline'), { recursive: true });
+    fs.writeFileSync(
+      path.join(fakeHome, '.cline', 'mcp_settings.json'),
+      JSON.stringify({ mcpServers: { cline_srv: { command: 'node', args: ['c.js'] } } })
+    );
+
+    fs.mkdirSync(path.join(fakeHome, '.config', 'zed'), { recursive: true });
+    fs.writeFileSync(
+      path.join(fakeHome, '.config', 'zed', 'settings.json'),
+      JSON.stringify({
+        context_servers: {
+          zed_srv: { command: { path: 'npx', args: ['-y', 'some-mcp'] } },
+        },
+      })
+    );
+
+    const found = discoverServers({ homeDir: fakeHome, cwd: fakeCwd, platform: 'linux' });
+    expect(found.map((s) => s.name).sort()).toEqual(['cline_srv', 'windsurf_srv', 'zed_srv']);
+    expect(found.find((s) => s.name === 'zed_srv')?.source).toBe('zed');
+  });
 });

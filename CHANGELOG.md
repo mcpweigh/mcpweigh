@@ -2,6 +2,15 @@
 
 All notable changes to `mcpweigh` are documented in this file.
 
+## [0.3.0] - 2026-11-29
+
+### Added
+- **Local Lazy-Load Meta-MCP Gateway (`mcpweigh proxy`)**: exposes only 3 meta-tools (`mcp_search_tools`, `mcp_get_tool_schema`, `mcp_call_tool` — under 500 tokens total) and lazily routes calls to configured downstream stdio MCP servers, cutting context overhead by up to 99%.
+- `mcpweigh proxy --print-config` to output a drop-in JSON config snippet for Claude Code / Cursor / Windsurf.
+- **Snapshot Diff (`mcpweigh diff <before.json> <after.json>`)** in `table`, `markdown`, and `json` formats.
+- Auto-discovery expanded to **Windsurf** (`~/.codeium/windsurf/mcp_config.json`), **Cline** (`~/.cline/mcp_settings.json`), and **Zed** (`~/.config/zed/settings.json` `context_servers`).
+- `--fail-on-duplicate` CLI gate and reusable GitHub Action (`action.yml`).
+
 ## [0.2.0] - 2026-11-28
 
 ### Added

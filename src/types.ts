@@ -6,6 +6,9 @@ export type ClientSource =
   | 'cursor-project'
   | 'codex'
   | 'vscode'
+  | 'windsurf'
+  | 'cline'
+  | 'zed'
   | 'custom';
 
 export type TransportKind = 'stdio' | 'http' | 'sse';
