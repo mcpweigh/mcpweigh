@@ -1,0 +1,31 @@
+name: "mcpweigh Context Budget Guard"
+description: "Audit MCP server token overhead and enforce a context-window budget in pull requests."
+branding:
+  icon: "activity"
+  color: "green"
+
+inputs:
+  config:
+    description: "Path to MCP config file (e.g. .mcp.json)"
+    required: false
+    default: ".mcp.json"
+  budget:
+    description: "Maximum allowed MCP tool tokens before failing CI"
+    required: false
+    default: "15000"
+  model:
+    description: "Target model ID for context window & cost calculation"
+    required: false
+    default: "claude-sonnet-4-5"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run mcpweigh budget check
+      shell: bash
+      run: |
+        npx -y @farryq/mcpweigh@0.1.0 \
+          --config "${{ inputs.config }}" \
+          --budget "${{ inputs.budget }}" \
+          --model "${{ inputs.model }}" \
+          --format markdown >> "$GITHUB_STEP_SUMMARY"

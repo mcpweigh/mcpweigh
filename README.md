@@ -4,9 +4,10 @@
 
 **Weigh every MCP server in tokens — before your agent burns 22% of its context on tool definitions alone.**
 
+[![CI](https://github.com/mcpweigh/mcpweigh/actions/workflows/ci.yml/badge.svg)](https://github.com/mcpweigh/mcpweigh/actions/workflows/ci.yml)
+[![npm version](https://img.shields.io/npm/v/@farryq/mcpweigh?color=cb3837&logo=npm)](https://www.npmjs.com/package/@farryq/mcpweigh)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Node.js >= 20](https://img.shields.io/badge/Node.js-%3E%3D20-339933?logo=node.js&logoColor=white)](https://nodejs.org)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![100% Local](https://img.shields.io/badge/Privacy-100%25%20Local%20%C2%B7%20Zero%20Telemetry-16a34a)](#privacy--security)
 
 [English](README.md) · [简体中文](README_CN.md) · [Quick Start](#quick-start-30-seconds) · [Why mcpweigh?](#why-mcpweigh) · [CI Budget Guard](#ci-budget-guard) · [Roadmap](#roadmap)

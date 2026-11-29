@@ -4,9 +4,10 @@
 
 **在你的 AI Agent 干活之前，先称出每个 MCP Server 吃掉多少 Token、多少钱、多少上下文。**
 
+[![CI](https://github.com/mcpweigh/mcpweigh/actions/workflows/ci.yml/badge.svg)](https://github.com/mcpweigh/mcpweigh/actions/workflows/ci.yml)
+[![npm version](https://img.shields.io/npm/v/@farryq/mcpweigh?color=cb3837&logo=npm)](https://www.npmjs.com/package/@farryq/mcpweigh)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Node.js >= 20](https://img.shields.io/badge/Node.js-%3E%3D20-339933?logo=node.js&logoColor=white)](https://nodejs.org)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![100% 本地运行](https://img.shields.io/badge/隐私安全-100%25%20本地运行%20·%20零联网-16a34a)](#隐私与安全)
 
 [English](README.md) · [简体中文](README_CN.md) · [30 秒上手](#30-秒极速上手) · [竞品对比](#为什么选择-mcpweigh) · [CI 预算守卫](#ci-预算守卫)

@@ -41,6 +41,7 @@ program
     '-b, --budget <tokens>',
     'Fail with exit code 1 if total MCP tool tokens exceed this threshold'
   )
+  .option('--fail-on-duplicate', 'Fail with exit code 1 if duplicate tool names exist across servers', false)
   .option('--fix', 'Generate mcpweigh.slim.json disabling the heaviest/redundant servers')
   .option('--fix-out <path>', 'Output path for --fix slim config', 'mcpweigh.slim.json')
   .option('--allow-remote', 'Also probe remote Streamable HTTP / SSE MCP servers (disabled by default)', false)
@@ -141,7 +142,8 @@ program
         console.log(outputText);
       }
 
-      if (report.budget?.exceeded) {
+      const hasDuplicate = report.findings.some((f) => f.kind === 'duplicate-name');
+      if (report.budget?.exceeded || (opts.failOnDuplicate && hasDuplicate)) {
         process.exitCode = 1;
       }
     } catch (err) {
