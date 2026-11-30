@@ -21,6 +21,17 @@ export {
   startProxyServer,
 } from './proxy.js';
 export {
+  getSidecarPaths,
+  INSTALLABLE_CLIENTS,
+  installProxyForConfig,
+  resolveClientConfigPath,
+  uninstallProxyForConfig,
+  type InstallableClient,
+  type ProxyInstallOptions,
+  type ProxyInstallResult,
+  type ProxyUninstallResult,
+} from './proxy-installer.js';
+export {
   DEFAULT_MODEL_ID,
   estimateCostPer1kTurns,
   MODEL_CATALOG,

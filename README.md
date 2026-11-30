@@ -68,8 +68,11 @@ npx @farryq/mcpweigh --fix
 # 4. Enforce a strict token budget in CI (exits with code 1 if exceeded)
 npx @farryq/mcpweigh --budget 15000 --fail-on-duplicate --format markdown
 
-# 5. Cut context by ~99% without uninstalling servers: run the local Lazy-Load Proxy
-npx @farryq/mcpweigh proxy --print-config
+# 5. Cut context by ~99% in ONE command (auto-backs up to .mcpweigh.bak; rollback anytime!)
+npx @farryq/mcpweigh proxy --install --client claude-code --dry-run
+npx @farryq/mcpweigh proxy --install --client claude-code
+# Rollback losslessly anytime:
+npx @farryq/mcpweigh proxy --uninstall --client claude-code
 
 # 6. Diff two JSON snapshots (before vs. after PR or slimming)
 npx @farryq/mcpweigh diff before.json after.json --format markdown
@@ -151,6 +154,7 @@ jobs:
 - [x] **v0.1**: Auto-discovery for Claude Code, Claude Desktop, Cursor, Codex, VS Code + stdio `tools/list` weighing + redundancy/bloat analysis + `--fix` + `--budget` CI gate
 - [x] **v0.2**: Streamable HTTP & SSE remote MCP server weighing (`--allow-remote`) + standalone HTML report (`--format html --out report.html`) + GitHub Action (`action.yml`)
 - [x] **v0.3**: Local **Lazy-Load Meta-MCP Proxy** (`mcpweigh proxy` — 3 meta-tools < 500 tokens, up to 99% context reduction) + Windsurf / Cline / Zed discovery + `mcpweigh diff` snapshots
+- [x] **v0.4**: One-command **`mcpweigh proxy --install` / `--uninstall`** (with `--dry-run`, atomic `.mcpweigh.bak` backup, `0600` upstream sidecar, and lossless rollback across Claude Code, Claude Desktop, Cursor, Windsurf, Cline & VS Code)
 - [ ] **Pro / Enterprise (Planned)**: Team policy enforcement, historical context-drift dashboard, and custom enterprise MCP gateway consulting
 
 ---

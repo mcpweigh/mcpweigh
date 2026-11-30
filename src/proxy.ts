@@ -113,7 +113,7 @@ export class LazyMcpRouter {
     });
 
     const client = new Client(
-      { name: 'mcpweigh-proxy', version: '0.3.0' },
+      { name: 'mcpweigh-proxy', version: '0.4.0' },
       { capabilities: {} }
     );
 

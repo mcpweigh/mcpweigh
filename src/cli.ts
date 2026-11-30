@@ -10,6 +10,11 @@ import { discoverServers } from './discovery.js';
 import { DEFAULT_MODEL_ID, MODEL_CATALOG, resolveModel } from './models.js';
 import { formatProxyConfigSnippet, startProxyServer } from './proxy.js';
 import {
+  INSTALLABLE_CLIENTS,
+  installProxyForConfig,
+  uninstallProxyForConfig,
+} from './proxy-installer.js';
+import {
   renderHtmlReport,
   renderJsonReport,
   renderMarkdownReport,
@@ -27,7 +32,7 @@ program
   .description(
     'Weigh every MCP server in tokens — before your agent burns 22% of its context on tool definitions alone.'
   )
-  .version('0.3.0')
+  .version('0.4.0')
   .option('-c, --config <path>', 'Path to a specific MCP config file (JSON or TOML)')
   .option(
     '-m, --model <id>',
@@ -164,9 +169,57 @@ program
   .option('-c, --config <path>', 'Path to a specific MCP config file to proxy (JSON or TOML)')
   .option('--timeout <ms>', 'Per-server connection timeout in ms', '10000')
   .option('--print-config', 'Print the drop-in JSON config snippet for Claude Code / Cursor / Windsurf', false)
+  .option('--install', 'Safely install mcpweigh-proxy into a client config (auto-backs up original to .mcpweigh.bak)', false)
+  .option('--uninstall', 'Restore original client config from .mcpweigh.bak and remove mcpweigh-proxy', false)
+  .option(
+    '--client <name>',
+    `Target client for --install/--uninstall (${INSTALLABLE_CLIENTS.join(', ')})`
+  )
+  .option('--command <bin>', 'Custom command for --install (e.g. "mcpweigh" if installed globally; defaults to npx)')
+  .option('--dry-run', 'Preview --install or --uninstall changes without modifying any files', false)
   .action(async (opts) => {
     try {
       const configPath = opts.config ?? program.opts().config;
+      if (opts.install && opts.uninstall) {
+        throw new Error('Cannot use --install and --uninstall together.');
+      }
+      if (opts.install) {
+        const res = installProxyForConfig({
+          client: opts.client,
+          configPath,
+          dryRun: Boolean(opts.dryRun),
+          command: opts.command,
+        });
+        if (res.action === 'already-installed') {
+          console.log(
+            chalk.yellow(`✓ mcpweigh-proxy is already installed in ${res.targetPath}`) +
+              chalk.gray(` (${res.proxiedServers.length} upstream server(s) via ${res.upstreamPath})`)
+          );
+          return;
+        }
+        const prefix = res.action === 'dry-run' ? '[dry-run] Would install' : '✓ Installed';
+        console.log(
+          chalk.green(`${prefix} mcpweigh-proxy in ${res.targetPath}\n`) +
+            chalk.gray(`  Proxied servers (${res.proxiedServers.length}): ${res.proxiedServers.join(', ')}\n`) +
+            chalk.gray(`  Original backup : ${res.backupPath}\n`) +
+            chalk.gray(`  Upstream config : ${res.upstreamPath}\n`) +
+            chalk.gray(`  Rollback anytime: mcpweigh proxy --uninstall --config "${res.targetPath}"`)
+        );
+        return;
+      }
+      if (opts.uninstall) {
+        const res = uninstallProxyForConfig({
+          client: opts.client,
+          configPath,
+          dryRun: Boolean(opts.dryRun),
+        });
+        const prefix = res.action === 'dry-run' ? '[dry-run] Would restore' : '✓ Restored';
+        console.log(
+          chalk.green(`${prefix} ${res.targetPath} from ${res.restoredFrom}\n`) +
+            chalk.gray(`  Restored servers (${res.restoredServers.length}): ${res.restoredServers.join(', ') || '(original file)'}`)
+        );
+        return;
+      }
       if (opts.printConfig) {
         console.log(formatProxyConfigSnippet(configPath));
         return;
