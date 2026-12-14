@@ -34,6 +34,7 @@ export {
 export {
   DEFAULT_MODEL_ID,
   estimateCostPer1kTurns,
+  estimateMonthlyProxySavingsUsd,
   MODEL_CATALOG,
   resolveModel,
 } from './models.js';

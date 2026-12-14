@@ -50,6 +50,20 @@ export const MODEL_CATALOG: Record<string, ModelPricing> = {
     inputPerMillionUsd: 0.3,
     cachedInputPerMillionUsd: 0.075,
   },
+  'deepseek-r1': {
+    id: 'deepseek-r1',
+    displayName: 'DeepSeek R1',
+    contextWindow: 128_000,
+    inputPerMillionUsd: 0.55,
+    cachedInputPerMillionUsd: 0.14,
+  },
+  'qwen-3-coder': {
+    id: 'qwen-3-coder',
+    displayName: 'Qwen 3 Coder',
+    contextWindow: 256_000,
+    inputPerMillionUsd: 0.3,
+    cachedInputPerMillionUsd: 0.075,
+  },
 };
 
 export const DEFAULT_MODEL_ID = 'claude-sonnet-4-5';
@@ -77,5 +91,20 @@ export function estimateCostPer1kTurns(
   return {
     uncached: Math.round(uncached * 100) / 100,
     cached: Math.round(cached * 100) / 100,
+  };
+}
+
+export function estimateMonthlyProxySavingsUsd(
+  rawToolTokens: number,
+  proxyOverheadTokens: number,
+  model: ModelPricing,
+  monthlyTurns = 3000
+): { savedTokensPerTurn: number; uncachedMonthlyUsd: number; cachedMonthlyUsd: number } {
+  const savedTokensPerTurn = Math.max(0, rawToolTokens - proxyOverheadTokens);
+  const totalSaved = savedTokensPerTurn * monthlyTurns;
+  return {
+    savedTokensPerTurn,
+    uncachedMonthlyUsd: Math.round(((totalSaved / 1_000_000) * model.inputPerMillionUsd) * 100) / 100,
+    cachedMonthlyUsd: Math.round(((totalSaved / 1_000_000) * model.cachedInputPerMillionUsd) * 100) / 100,
   };
 }
