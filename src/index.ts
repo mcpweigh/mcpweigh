@@ -1,4 +1,10 @@
-export { analyzeFindings, buildRecommendations, buildReport } from './analyzer.js';
+export {
+  analyzeFindings,
+  buildRecommendations,
+  buildReport,
+  selectServersWithinBudget,
+  type BudgetAllocationResult,
+} from './analyzer.js';
 export { buildDemoData } from './demo.js';
 export {
   diffReports,

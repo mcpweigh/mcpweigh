@@ -227,6 +227,41 @@ export function buildRecommendations(
   return recs;
 }
 
+export interface BudgetAllocationResult {
+  budgetTokens: number;
+  keptServers: string[];
+  deferredToProxy: string[];
+  totalKeptTokens: number;
+  savedTokens: number;
+}
+
+export function selectServersWithinBudget(
+  report: WeighReport,
+  budgetTokens: number
+): BudgetAllocationResult {
+  const sorted = [...report.servers].sort((a, b) => a.totalTokens - b.totalTokens);
+  const keptServers: string[] = [];
+  const deferredToProxy: string[] = [];
+  let totalKeptTokens = 0;
+
+  for (const s of sorted) {
+    if (totalKeptTokens + s.totalTokens <= budgetTokens) {
+      keptServers.push(s.name);
+      totalKeptTokens += s.totalTokens;
+    } else {
+      deferredToProxy.push(s.name);
+    }
+  }
+
+  return {
+    budgetTokens,
+    keptServers,
+    deferredToProxy,
+    totalKeptTokens,
+    savedTokens: Math.max(0, report.totalTokens - totalKeptTokens),
+  };
+}
+
 export function buildReport(
   servers: ServerWeight[],
   model: ModelPricing,
