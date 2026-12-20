@@ -32,7 +32,7 @@ program
   .description(
     'Weigh every MCP server in tokens — before your agent burns 22% of its context on tool definitions alone.'
   )
-  .version('0.4.0')
+  .version('0.6.1')
   .option('-c, --config <path>', 'Path to a specific MCP config file (JSON or TOML)')
   .option(
     '-m, --model <id>',
