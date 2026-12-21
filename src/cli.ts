@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import chalk from 'chalk';
 import { Command } from 'commander';
-import { buildReport } from './analyzer.js';
+import { buildReport, selectServersWithinBudget } from './analyzer.js';
 import { buildDemoData } from './demo.js';
 import { diffReports, renderDiffMarkdown, renderDiffTerminal } from './diff.js';
 import { discoverServers } from './discovery.js';
@@ -32,7 +32,7 @@ program
   .description(
     'Weigh every MCP server in tokens — before your agent burns 22% of its context on tool definitions alone.'
   )
-  .version('0.6.1')
+  .version('0.7.0')
   .option('-c, --config <path>', 'Path to a specific MCP config file (JSON or TOML)')
   .option(
     '-m, --model <id>',
@@ -240,18 +240,79 @@ program
   .command('diff <before> <after>')
   .description('Compare two `mcpweigh --format json` snapshot files to track context-window changes')
   .option('-f, --format <type>', 'Output format: table | markdown | json', 'table')
+  .option('-o, --out <path>', 'Write rendered diff to a file')
   .action((beforePath: string, afterPath: string, opts) => {
     try {
       const before = JSON.parse(fs.readFileSync(path.resolve(beforePath), 'utf8')) as WeighReport;
       const after = JSON.parse(fs.readFileSync(path.resolve(afterPath), 'utf8')) as WeighReport;
       const diff = diffReports(before, after);
       const fmt = String(opts.format).toLowerCase();
-      if (fmt === 'json') {
-        console.log(JSON.stringify(diff, null, 2));
-      } else if (fmt === 'markdown') {
-        console.log(renderDiffMarkdown(diff));
+      const output =
+        fmt === 'json'
+          ? JSON.stringify(diff, null, 2)
+          : fmt === 'markdown'
+            ? renderDiffMarkdown(diff)
+            : renderDiffTerminal(diff);
+      if (opts.out) {
+        const dest = path.resolve(String(opts.out));
+        fs.mkdirSync(path.dirname(dest), { recursive: true });
+        fs.writeFileSync(dest, output.endsWith('\n') ? output : `${output}\n`, 'utf8');
+        console.log(chalk.green(`✓ Diff written to ${dest}`));
       } else {
-        console.log(renderDiffTerminal(diff));
+        console.log(output);
+      }
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      console.error(chalk.red(`Error: ${message}`));
+      process.exitCode = 2;
+    }
+  });
+
+program
+  .command('budget <snapshot>')
+  .description('Allocate MCP servers within a token budget and recommend heavy servers to defer to proxy')
+  .requiredOption('--max-tokens <n>', 'Target maximum MCP tool-schema token budget')
+  .option('-f, --format <type>', 'Output format: table | markdown | json', 'table')
+  .option('-o, --out <path>', 'Write budget plan to a file')
+  .option('--ci', 'Exit with code 1 if any server exceeds the budget and must be deferred', false)
+  .action((snapshotPath: string, opts) => {
+    try {
+      const budgetTokens = Number.parseInt(String(opts.maxTokens), 10);
+      if (!Number.isFinite(budgetTokens) || budgetTokens < 0) {
+        throw new Error(`Invalid --max-tokens value: ${String(opts.maxTokens)}`);
+      }
+      const report = JSON.parse(fs.readFileSync(path.resolve(snapshotPath), 'utf8')) as WeighReport;
+      const plan = selectServersWithinBudget(report, budgetTokens);
+      const fmt = String(opts.format).toLowerCase();
+      let output: string;
+      if (fmt === 'json') {
+        output = JSON.stringify(plan, null, 2);
+      } else if (fmt === 'markdown') {
+        output = [
+          `### mcpweigh Budget Plan (limit: **${budgetTokens.toLocaleString()}** tokens)`,
+          '',
+          `- **Kept eager (${plan.keptServers.length})**: ${plan.keptServers.map((s) => `\`${s}\``).join(', ') || '_none_'}`,
+          `- **Defer to proxy (${plan.deferredToProxy.length})**: ${plan.deferredToProxy.map((s) => `\`${s}\``).join(', ') || '_none_'}`,
+          `- **Kept tokens**: ${plan.totalKeptTokens.toLocaleString()} / ${budgetTokens.toLocaleString()}`,
+        ].join('\n');
+      } else {
+        output = [
+          `mcpweigh budget — limit ${budgetTokens.toLocaleString()} tokens`,
+          `  Kept eager (${plan.keptServers.length}):      ${plan.keptServers.join(', ') || '(none)'}`,
+          `  Defer to proxy (${plan.deferredToProxy.length}):  ${plan.deferredToProxy.join(', ') || '(none)'}`,
+          `  Kept tokens:            ${plan.totalKeptTokens.toLocaleString()} / ${budgetTokens.toLocaleString()}`,
+        ].join('\n');
+      }
+      if (opts.out) {
+        const dest = path.resolve(String(opts.out));
+        fs.mkdirSync(path.dirname(dest), { recursive: true });
+        fs.writeFileSync(dest, output.endsWith('\n') ? output : `${output}\n`, 'utf8');
+        console.log(chalk.green(`✓ Budget plan written to ${dest}`));
+      } else {
+        console.log(output);
+      }
+      if (opts.ci && plan.deferredToProxy.length > 0) {
+        process.exitCode = 1;
       }
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
